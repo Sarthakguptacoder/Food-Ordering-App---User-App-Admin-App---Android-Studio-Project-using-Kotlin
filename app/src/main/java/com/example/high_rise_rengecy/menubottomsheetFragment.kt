@@ -1,16 +1,25 @@
 package com.example.high_rise_rengecy
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.high_rise_rengecy.adaptar.MenuAdapter
 import com.example.high_rise_rengecy.databinding.FragmentMenubottomsheetBinding
+import com.example.high_rise_rengecy.model.MenuItem
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class menubottomsheetFragment : BottomSheetDialogFragment(){
     private lateinit var binding: FragmentMenubottomsheetBinding
+    private lateinit var database: FirebaseDatabase
+    private lateinit var menuItems: MutableList<MenuItem>
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,18 +36,47 @@ class menubottomsheetFragment : BottomSheetDialogFragment(){
         binding.buttonBack.setOnClickListener{
             dismiss()
         }
-        val menuFoodName = listOf("Pizza", "Burger", "Sandwich", "items", "momo", "maggie", "Sandwich", "items", "momo", "maggie")
-        val menuItemPrice = listOf("₹100", "₹150", "₹80", "₹40","₹150", "₹80", "₹40","₹100", "₹150", "₹80")
-        val menuImages = listOf(R.drawable.menu1, R.drawable.menuphoto1, R.drawable.menuphoto4, R.drawable.menuphoto6, R.drawable.menu1, R.drawable.photomenu3, R.drawable.menuphoto1, R.drawable.menuphoto4, R.drawable.menuphoto6, R.drawable.menu1 )
-        val adapter = MenuAdapter(ArrayList(menuFoodName), ArrayList(menuItemPrice), ArrayList(menuImages), requireContext())
-        binding.menuRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.menuRecyclerView.adapter = adapter
-
+        retrieveMenuItems()
         return binding.root
+    }
+
+    private fun retrieveMenuItems() {
+        database = FirebaseDatabase.getInstance()
+        val foodRef : DatabaseReference = database.reference.child("menu")
+        menuItems = mutableListOf()
+
+        foodRef.addListenerForSingleValueEvent(object: ValueEventListener{
+            override fun onDataChange(snapshot: DataSnapshot) {
+                for(foodSnapshot in snapshot.children){
+                    val menuItem = foodSnapshot.getValue(MenuItem::class.java)
+                    menuItem?.let{menuItems .add(it)}
+                }
+                Log.d("ITEMS","onDataChange:Data Received")
+                setAdapter()
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+            }
+
+        })
+    }
+    private fun setAdapter() {
+        if(menuItems.isNotEmpty()){
+
+            val adapter = MenuAdapter(menuItems,requireContext())
+            binding.menuRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            binding.menuRecyclerView.adapter = adapter
+            Log.d("ITEMS","setAdapter:data set")
+        }else{
+            Log.d("ITEMS","setAdapter:data not set")
+        }
     }
 
 
     companion object {
+
 
     }
 }

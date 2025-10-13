@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.example.high_rise_rengecy" />
+                  <option name="mobileSdkAppId" value="1:203043224781:android:8ef64ff7afee01c717fd84" />
+                  <option name="projectId" value="highriserengency" />
+                  <option name="projectNumber" value="203043224781" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

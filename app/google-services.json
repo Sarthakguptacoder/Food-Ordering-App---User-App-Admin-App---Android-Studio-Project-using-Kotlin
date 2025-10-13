@@ -1,0 +1,77 @@
+{
+  "project_info": {
+    "project_number": "203043224781",
+    "firebase_url": "https://highriserengency-default-rtdb.firebaseio.com",
+    "project_id": "highriserengency",
+    "storage_bucket": "highriserengency.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:203043224781:android:3c5efda4c8e6c7db17fd84",
+        "android_client_info": {
+          "package_name": "com.example.admin_highriserengency"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "203043224781-9k0ua0442sc22790dpn3kvb9i2gnbrro.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.admin_highriserengency",
+            "certificate_hash": "bfa5daa51e46d7abc52d775871e0f199a3d206f0"
+          }
+        },
+        {
+          "client_id": "203043224781-s1kha3l2aorckt48g020smm31r53ost1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-hhTmfacF4MNZmQkdmW51JE285ICbcX0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "203043224781-s1kha3l2aorckt48g020smm31r53ost1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:203043224781:android:8ef64ff7afee01c717fd84",
+        "android_client_info": {
+          "package_name": "com.example.high_rise_rengecy"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "203043224781-s1kha3l2aorckt48g020smm31r53ost1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB-hhTmfacF4MNZmQkdmW51JE285ICbcX0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "203043224781-s1kha3l2aorckt48g020smm31r53ost1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

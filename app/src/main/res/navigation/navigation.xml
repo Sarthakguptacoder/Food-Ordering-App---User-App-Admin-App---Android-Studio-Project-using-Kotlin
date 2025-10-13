@@ -19,7 +19,7 @@
         android:id="@+id/prfileFragment"
         android:name="com.example.high_rise_rengecy.Fragment.ProfileFragment"
         android:label="fragment_prfile"
-        tools:layout="@layout/fragment_prfile" />
+        tools:layout="@layout/fragment_profile" />
     <fragment
         android:id="@+id/cartFragment"
         android:name="com.example.high_rise_rengecy.Fragment.CartFragment"

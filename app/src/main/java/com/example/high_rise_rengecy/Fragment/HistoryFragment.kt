@@ -1,19 +1,35 @@
 package com.example.high_rise_rengecy.Fragment
 
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.high_rise_rengecy.R
+import com.bumptech.glide.Glide
 import com.example.high_rise_rengecy.adaptar.BuyAgainAdapter
 import com.example.high_rise_rengecy.databinding.FragmentHistoryBinding
+import com.example.high_rise_rengecy.model.OrderDetails
+import com.example.high_rise_rengecy.RecentOrderItems
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 
 class HistoryFragment : Fragment() {
     private lateinit var binding: FragmentHistoryBinding
     private lateinit var buyAgainAdapter: BuyAgainAdapter
+    private lateinit var auth: FirebaseAuth
+    private lateinit var database: FirebaseDatabase
+    private lateinit var userId: String
+    private var listOfOrderItem: ArrayList<OrderDetails> = arrayListOf()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,21 +40,118 @@ class HistoryFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+
         binding = FragmentHistoryBinding.inflate(layoutInflater, container, false)
-        setupRecyclerView()
+
+
+        auth = FirebaseAuth.getInstance()
+        database = FirebaseDatabase.getInstance()
+
+
+
+        retrieveBuyHistory()
+
+        binding.recentBuyItem.setOnClickListener {
+            seeItemsRecentBuy()
+        }
+
+        binding.receivedButton.setOnClickListener {
+            updateOrderStatus()
+        }
+
         return binding.root
     }
-    private fun setupRecyclerView() {
-        val buyAgainFoodName = arrayListOf("Food 1", "Food 2", "Food 3")
-        val buyAgainFoodPrice = arrayListOf("₹100", "₹200", "₹300")
-        val buyAgainFoodImage = arrayListOf(R.drawable.menu1, R.drawable.menuphoto1, R.drawable.menuphoto4)
-        buyAgainAdapter = BuyAgainAdapter(buyAgainFoodName, buyAgainFoodPrice, buyAgainFoodImage)
-        binding.buyAgainRecyclerView.adapter = buyAgainAdapter
-        binding.buyAgainRecyclerView.layoutManager = LinearLayoutManager(requireContext())
 
+    private fun updateOrderStatus() {
+        val itemPushKey = listOfOrderItem[0].itemPushKey
+        val completeOrderReference = database.reference.child("CompletedOrder").child(itemPushKey!!)
+        completeOrderReference.child("paymentReceived").setValue(true)
     }
 
-    companion object {
+    private fun seeItemsRecentBuy() {
+        listOfOrderItem.firstOrNull()?.let{ recentBuy ->
+            val intent = Intent(requireContext(), RecentOrderItems::class.java)
+            intent.putExtra("RecentBuyOrderItems",listOfOrderItem)
+            startActivity(intent)
+        }
+    }
+
+    private fun retrieveBuyHistory() {
+        binding.recentBuyItem.visibility = View.INVISIBLE
+        userId = auth.currentUser?.uid?:""
+
+        val buyItemReference: DatabaseReference = database.reference.child("user").child(userId).child("BuyHistory")
+        val shortingQuery = buyItemReference.orderByChild("currentTime")
+
+        shortingQuery.addListenerForSingleValueEvent(object: ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                for(buySnapshot in snapshot.children){
+                    val buyHistoryItem = buySnapshot.getValue(OrderDetails::class.java)
+                    buyHistoryItem?.let{
+                        listOfOrderItem.add(it)
+                    }
+                }
+                listOfOrderItem.reverse()
+                if(listOfOrderItem.isNotEmpty()){
+                    setDataInRecentBuyItems()
+                    setPreviousBuyItemsRecyclerView()
+                }
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+                TODO("Not yet implemented")
+            }
+
+        })
 
     }
+    private fun setDataInRecentBuyItems() {
+        binding.recentBuyItem.visibility = View.VISIBLE
+        val recentOrderItem = listOfOrderItem.firstOrNull()
+        recentOrderItem?.let{
+            with(binding){
+                buyAgainFoodName.text = it.foodNames?.firstOrNull()?:""
+                buyAgainFoodPrice.text = it.foodPrices?.firstOrNull()?:""
+                val image = it.foodImages?.firstOrNull()?:""
+                val uri = Uri.parse(image)
+                Glide.with(requireContext()).load(uri).into(buyAgainFoodImage)
+
+                val isOrderIsAccepted = listOfOrderItem[0].orderAccepted
+                Log.d("TAG","setDataInRecentBuyItems: $isOrderIsAccepted")
+                if(isOrderIsAccepted){
+                    orderstatus.background.setTint(Color.GREEN)
+                    receivedButton.visibility = View.VISIBLE
+                }
+            }
+        }
+    }
+
+    private fun setPreviousBuyItemsRecyclerView() {
+        val buyAgainFoodName = mutableListOf<String>()
+        val buyAgainFoodPrice = mutableListOf<String>()
+        val buyAgainFoodImage = mutableListOf<String>()
+        for (i in 1 until listOfOrderItem.size) {
+            listOfOrderItem[i].foodNames?.firstOrNull()?.let {
+                buyAgainFoodImage.add(it)
+                listOfOrderItem[i].foodPrices?.firstOrNull()?.let {
+                    buyAgainFoodPrice.add(it)
+                    listOfOrderItem[i].foodImages?.firstOrNull()?.let {
+                        buyAgainFoodImage.add(it)
+                    }
+                }
+                val rv = binding.buyAgainRecyclerView
+                rv.layoutManager = LinearLayoutManager(requireContext())
+                buyAgainAdapter = BuyAgainAdapter(
+                    buyAgainFoodName,
+                    buyAgainFoodPrice,
+                    buyAgainFoodImage,
+                    requireContext()
+                )
+                rv.adapter = buyAgainAdapter
+            }
+        }
+    }
+
 }

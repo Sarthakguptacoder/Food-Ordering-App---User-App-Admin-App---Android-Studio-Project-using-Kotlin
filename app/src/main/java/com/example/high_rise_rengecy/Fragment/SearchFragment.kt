@@ -7,59 +7,70 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.high_rise_rengecy.R
 import com.example.high_rise_rengecy.adaptar.MenuAdapter
 import com.example.high_rise_rengecy.databinding.FragmentSearchBinding
+import com.example.high_rise_rengecy.model.MenuItem
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
-// TODO: Rename parameter arguments, choose names that match
-// the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-private const val ARG_PARAM1 = "param1"
-private const val ARG_PARAM2 = "param2"
 
 class SearchFragment : Fragment() {
     private lateinit var binding : FragmentSearchBinding
     private lateinit var adapter : MenuAdapter
-    private val originalMenuFoodName = listOf("Pizza", "Burger", "Sandwich", "items", "momo", "maggie", "Sandwich", "items", "momo", "maggie")
-    private val originalMenuItemPrice = listOf("₹100", "₹150", "₹80", "₹40","₹150", "₹80", "₹40","₹100", "₹150", "₹80")
-    private val originalMenuImages = listOf(R.drawable.menu1, R.drawable.menuphoto1, R.drawable.menuphoto4, R.drawable.menuphoto6, R.drawable.menu1, R.drawable.photomenu3, R.drawable.menuphoto1, R.drawable.menuphoto4, R.drawable.menuphoto6, R.drawable.menu1 )
+    private lateinit var database: FirebaseDatabase
+    private val originalMenuItems = mutableListOf<MenuItem>()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
-
-    private val filterMenuFoodName = mutableListOf<String>()
-    private val filterMenuItemPrice = mutableListOf<String>()
-    private val filterMenuImage = mutableListOf<Int>()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
-        binding = FragmentSearchBinding.inflate(inflater, container, false)
-        adapter = MenuAdapter(filterMenuFoodName, filterMenuItemPrice, filterMenuImage, requireContext())
-        binding.menuRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.menuRecyclerView.adapter = adapter
+
+        binding = FragmentSearchBinding.inflate(inflater,container,false)
+
         //setup for search view
         setupSearchView()
-        //show all menu items
-        showAllMenu()
+        retrieveMenuItem()
 
 
         return binding.root
     }
 
+    private fun retrieveMenuItem() {
+        database = FirebaseDatabase.getInstance()
+
+        val foodReference: DatabaseReference = database.reference.child("menu")
+        foodReference.addListenerForSingleValueEvent(object: ValueEventListener{
+            override fun onDataChange(snapshot: DataSnapshot) {
+                for(foodSnapshot in snapshot.children){
+                    val menuItem = foodSnapshot.getValue(MenuItem::class.java)
+                    menuItem?.let{
+                        originalMenuItems.add(it)
+                    }
+                }
+                showAllMenu()
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+                TODO("Not yet implemented")
+            }
+
+        })
+    }
     private fun showAllMenu() {
-        filterMenuFoodName.clear()
-        filterMenuItemPrice.clear()
-        filterMenuImage.clear()
+        val filteredMenuItem = ArrayList(originalMenuItems)
+        setAdapter(filteredMenuItem)
+    }
 
-        filterMenuFoodName.addAll(originalMenuFoodName)
-        filterMenuItemPrice.addAll(originalMenuItemPrice)
-        filterMenuImage.addAll(originalMenuImages)
-
-        adapter.notifyDataSetChanged()
+    private fun setAdapter(filteredMenuItem: ArrayList<MenuItem>) {
+        adapter = MenuAdapter(filteredMenuItem , requireContext())
+        binding.menuRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.menuRecyclerView.adapter = adapter
     }
 
     private fun setupSearchView() {
@@ -78,20 +89,10 @@ class SearchFragment : Fragment() {
     }
 
     private fun filterMenuItems(query: String?) {
-        filterMenuFoodName.clear()
-        filterMenuItemPrice.clear()
-        filterMenuImage.clear()
-
-        originalMenuFoodName.forEachIndexed { index, foodName ->
-            if (foodName.contains(query ?: "", ignoreCase = true)) {
-                filterMenuFoodName.add(foodName)
-                filterMenuItemPrice.add(originalMenuItemPrice[index])
-                filterMenuImage.add(originalMenuImages[index])
-            }
-
-            }
-        adapter.notifyDataSetChanged()
-
+        val filteredMenuItems = ArrayList(originalMenuItems.filter {
+            it.foodName?.contains(query ?: "", ignoreCase = true) == true
+        })
+        setAdapter(filteredMenuItems)
     }
 
     companion object {

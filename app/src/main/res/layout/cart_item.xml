@@ -25,7 +25,7 @@
             android:layout_height="match_parent">
 
             <ImageView
-                android:id="@+id/cartimage"
+                android:id="@+id/cartImage"
                 android:layout_width="62dp"
                 android:layout_height="62dp"
                 android:layout_marginStart="16dp"
@@ -43,19 +43,19 @@
                 android:fontFamily="@font/yeonsungregular"
                 android:text="TextView"
                 android:textSize="16sp"
-                app:layout_constraintBottom_toTopOf="@+id/acrtitemprice"
-                app:layout_constraintStart_toEndOf="@+id/cartimage"
+                app:layout_constraintBottom_toTopOf="@+id/cartitemprice"
+                app:layout_constraintStart_toEndOf="@+id/cartImage"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                android:id="@+id/acrtitemprice"
+                android:id="@+id/cartitemprice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="16dp"
                 android:fontFamily="@font/latoregular"
                 android:text="TextView"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/cartimage"
+                app:layout_constraintStart_toEndOf="@+id/cartImage"
                 app:layout_constraintTop_toBottomOf="@+id/cartfoodname" />
 
             <ImageButton

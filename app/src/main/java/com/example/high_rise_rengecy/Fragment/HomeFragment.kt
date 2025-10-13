@@ -11,13 +11,22 @@ import com.denzcoskun.imageslider.constants.ScaleTypes
 import com.denzcoskun.imageslider.interfaces.ItemClickListener
 import com.denzcoskun.imageslider.models.SlideModel
 import com.example.high_rise_rengecy.R
+import com.example.high_rise_rengecy.adaptar.MenuAdapter
 import com.example.high_rise_rengecy.adaptar.Popularadaptar
 import com.example.high_rise_rengecy.databinding.FragmentHomeBinding
 import com.example.high_rise_rengecy.menubottomsheetFragment
+import com.example.high_rise_rengecy.model.MenuItem
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class HomeFragment : Fragment() {
     private lateinit var binding: FragmentHomeBinding
-
+    private lateinit var database: FirebaseDatabase
+    private lateinit var menuItems: MutableList<MenuItem>
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
@@ -33,7 +42,47 @@ class HomeFragment : Fragment() {
             val bottomSheetDialog = menubottomsheetFragment()
             bottomSheetDialog.show(parentFragmentManager,"Test")
         }
+
+        retrieveAndDisplayPopularItems()
+
         return binding.root
+    }
+
+    private fun retrieveAndDisplayPopularItems() {
+        database = FirebaseDatabase.getInstance()
+        val foodRef: DatabaseReference = database.reference.child("menu")
+        menuItems = mutableListOf()
+
+        foodRef.addListenerForSingleValueEvent(object: ValueEventListener{
+            override fun onDataChange(snapshot: DataSnapshot) {
+                for(foodSnapshot in snapshot.children){
+                    val menuItem = foodSnapshot.getValue(MenuItem::class.java)
+                    menuItem?.let{menuItems.add(it)}
+                }
+                randomPopularItems()
+            }
+
+
+
+            override fun onCancelled(error: DatabaseError) {
+                TODO("Not yet implemented")
+            }
+
+        })
+    }
+    private fun randomPopularItems() {
+        val index = menuItems.indices.toList().shuffled()
+        val numItemToShow = 6
+        val subsetMenuItems = index.take(numItemToShow).map {menuItems[it]}
+
+        setPopularItemsAdapter(subsetMenuItems)
+    }
+
+    private fun setPopularItemsAdapter(subsetMenuItems: List<MenuItem>) {
+
+        val adapter = MenuAdapter(subsetMenuItems,requireContext())
+        binding.PopularRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.PopularRecyclerView.adapter = adapter
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -58,15 +107,5 @@ class HomeFragment : Fragment() {
             }
 
         })
-        val foodName = listOf("Bugger","Pizza","Sandwich","item")
-        val price = listOf("₹100","₹150","₹80","₹40")
-        val images = listOf(R.drawable.menu1,R.drawable.menuphoto1,R.drawable.menuphoto4,R.drawable.menuphoto6)
-        val adapter = Popularadaptar(foodName,price,images, requireContext())
-        binding.PopularRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        binding.PopularRecyclerView.adapter = adapter
-    }
-
-    companion object {
-        // You can add factory methods here if needed
     }
 }

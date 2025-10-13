@@ -1,11 +1,14 @@
 package com.example.high_rise_rengecy.adaptar
 
+import android.content.Context
+import android.net.Uri
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.high_rise_rengecy.databinding.BuyAgainItemBinding
 
-class BuyAgainAdapter(private val buyAgainFoodName : ArrayList<String>, private val butAgainFoodPrice : ArrayList<String>, private val buyAgainFoodImage : ArrayList<Int> ): RecyclerView.Adapter<BuyAgainAdapter.BuyAgainViewHolder>() {
+class BuyAgainAdapter(private val buyAgainFoodName : MutableList<String>, private val butAgainFoodPrice : MutableList<String>, private val buyAgainFoodImage : MutableList<String>, private var requireContext: Context): RecyclerView.Adapter<BuyAgainAdapter.BuyAgainViewHolder>() {
 
     override fun onBindViewHolder(holder: BuyAgainViewHolder, position: Int) {
         holder.bind(buyAgainFoodName[position],butAgainFoodPrice[position],buyAgainFoodImage[position])
@@ -18,11 +21,13 @@ class BuyAgainAdapter(private val buyAgainFoodName : ArrayList<String>, private 
     }
 
     override fun getItemCount(): Int = buyAgainFoodName.size
-    class BuyAgainViewHolder(private val binding: BuyAgainItemBinding) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(FoodName: String, FoodPrice: String, FoodImage: Int) {
+    inner class BuyAgainViewHolder(private val binding: BuyAgainItemBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(FoodName: String, FoodPrice: String, FoodImage: String) {
             binding.buyAgainFoodName.text = FoodName
             binding.buyAgainFoodPrice.text = FoodPrice
-            binding.buyAgainFoodImage.setImageResource(FoodImage)
+            val uriString = FoodImage
+            val uri = Uri.parse(uriString)
+            Glide.with(requireContext).load(uri).into(binding.buyAgainFoodImage)
         }
 
     }
