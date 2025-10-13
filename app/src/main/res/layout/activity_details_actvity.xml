@@ -22,7 +22,7 @@
         app:srcCompat="@drawable/icon__25_" />
 
     <TextView
-        android:id="@+id/DetailFoodName"
+        android:id="@+id/detailFoodName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
@@ -49,10 +49,10 @@
         app:cardElevation="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/DetailFoodName">
+        app:layout_constraintTop_toBottomOf="@+id/detailFoodName">
 
         <ImageView
-            android:id="@+id/DetailImageView"
+            android:id="@+id/detailFoodImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerCrop"
@@ -75,14 +75,14 @@
         app:layout_constraintTop_toBottomOf="@+id/cardView4" />
 
     <TextView
-        android:id="@+id/DescriptionTextView"
+        android:id="@+id/detailDescription"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:fontFamily="sans-serif"
         android:lineSpacingExtra="2dp"
-        android:text="Crafted with love and the finest ingredients, this dish promises an exceptional culinary experience that will satisfy your taste buds. Our chefs have carefully balanced each flavor to create the perfect harmony."
+        android:hint="Descriptions"
         android:textColor="#4A4A4A"
         android:textSize="15sp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -99,18 +99,18 @@
         android:textColor="#2E7D32"
         android:textSize="18sp"
         android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@+id/DescriptionTextView"
-        app:layout_constraintTop_toBottomOf="@+id/DescriptionTextView" />
+        app:layout_constraintStart_toStartOf="@+id/detailDescription"
+        app:layout_constraintTop_toBottomOf="@+id/detailDescription" />
 
     <TextView
-        android:id="@+id/IngridentTextView"
+        android:id="@+id/detailIngredient"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:layout_marginEnd="16dp"
         android:fontFamily="sans-serif"
         android:lineSpacingExtra="1dp"
-        android:text="• Premium Strawberries\n• Fresh Cream\n• Whole Wheat Flour\n• Natural Vanilla\n• Organic Honey"
+        android:hint="Ingredient"
         android:textAlignment="textStart"
         android:textColor="#4A4A4A"
         android:textSize="15sp"
@@ -137,6 +137,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/IngridentTextView" />
+        app:layout_constraintTop_toBottomOf="@+id/detailIngredient" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

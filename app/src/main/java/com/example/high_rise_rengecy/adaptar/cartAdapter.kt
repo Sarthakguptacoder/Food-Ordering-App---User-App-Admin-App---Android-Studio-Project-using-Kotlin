@@ -29,8 +29,8 @@ class CartAdapter(private val cartItems:MutableList<String>, private val cartIte
             binding.apply {
                 val quantity = itemQuantities[position]
                 cartfoodname.text = cartItems[position]
-                acrtitemprice.text = cartItemPrice[position]
-                cartimage.setImageResource(cartImage[position])
+                //acrtitemprice.text = cartItemPrice[position]
+                //cartimage.setImageResource(cartImage[position])
                 cartItemquantity.text = quantity.toString()
 
 

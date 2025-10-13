@@ -43,19 +43,13 @@ class Popularadaptar (private val items:List<String>,private val price:List<Stri
         return items.size
     }
 
-    inner class PopularViewHolder (private val binding: PopularBinding) : RecyclerView.ViewHolder(binding.root) {
+    class PopularViewHolder (private val binding: PopularBinding) : RecyclerView.ViewHolder(binding.root) {
         private val imagesView = binding.imageView7
 
         fun bind(items: String,price:String, images: Int) {
             binding.FoodNamePopular.text = items
             binding.Price.text = price
             imagesView.setImageResource(images)
-
-            // Add click listener for adding popular items to cart
-            // This will trigger CartAdapter1 usage in the parent Fragment/Activity
-            binding.root.setOnClickListener {
-                addToCartClickListener?.onAddToCartClick(items, price, images)
-            }
         }
     }
 }
